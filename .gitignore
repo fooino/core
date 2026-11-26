@@ -1,6 +1,13 @@
 /.idea
 /.vscode
 /.kilo
+/kilo.jsonc
+/.mcp.json
+/boost.json
+/CLAUDE.md
+/AGENTS.md
+/RULES_AUDIT.md
+/file-tree.md
 /.continue
 /.codex
 /.cursor
@@ -46,8 +53,6 @@ oauth-public.key
 
 composer.lock
 package-lock.json
-
-file-tree.md
 
 *.log
 *.zip
