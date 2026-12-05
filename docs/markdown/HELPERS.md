@@ -2,13 +2,15 @@
 
 Global helper functions grouped by purpose. Facade-backed helpers (`math()`, `number()`, `jsonEncode()`, `dateConvert()`, …) are documented alongside their facades: [Math](./MATH_FACADE.md), [Json](./JSON_FACADE.md), [Date](./DATE_FACADE.md), and [Sanitizer](./SANITIZER.md).
 
-## unwrapBackedEnum
+## unwrapEnum
 
-Normalize a value to its primitive form by extracting the scalar value from BackedEnum instances.
+Normalize a value to its primitive form by extracting the backing value from BackedEnum instances and the case name from pure enums.
 
 ```php
-unwrapBackedEnum(value: WrappedBackedEnum::ACTIVE);     // 'ACTIVE'
-unwrapBackedEnum(value: 'some string');                 // 'some string'
+unwrapEnum(value: WrappedBackedEnum::ACTIVE);        // 'ACTIVE'
+unwrapEnum(value: WrappedNumberBackedEnum::ONE);     // 1
+unwrapEnum(value: WrappedPureEnum::ACTIVE);          // 'ACTIVE'
+unwrapEnum(value: 'some string');                    // 'some string'
 ```
 
 ## mergeArraysByKey

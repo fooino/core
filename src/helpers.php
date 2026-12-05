@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Config;
 
 if (!defined('FOOINO_CORE_CONSTANTS_DEFINED')) {
 
@@ -22,6 +23,9 @@ if (!defined('FOOINO_CORE_CONSTANTS_DEFINED')) {
     define('NOT_FOUND', 'NOT_FOUND');
     define('HIDDEN', 'HIDDEN');
 
+    define('UTC', 'UTC');
+    define('FOOINO_USER_TIMEZONE_KEY', 'fooino.user_timezone');
+
     define('STANDARD_DATE_TIME_FORMAT', 'Y-m-d H:i:s');
     define('STANDARD_DATE_FORMAT', 'Y-m-d');
 
@@ -29,6 +33,10 @@ if (!defined('FOOINO_CORE_CONSTANTS_DEFINED')) {
     define('FOOINO_MAX_PER_PAGE', 300);
 
     define('FOOINO_PRIORITY_STEP', 10_000);
+
+    define('FOOINO_DEFAULT_REQUEST_MIME_TYPE', 'application/json');
+    define('FOOINO_DEFAULT_TIMEZONE', UTC);
+    define('FOOINO_DEFAULT_LOCALE', 'en');
 
     define('FOOINO_CORE_CONSTANTS_DEFINED', true);
 }
@@ -327,7 +335,7 @@ if (!function_exists('nullIfBlank')) {
      */
     function nullIfBlank(int|float|string|null|bool|array|object|callable $value, int|float|string|null|bool|array|object|callable $fallback = null): int|float|string|null|bool|array|object|callable
     {
-        return ((blank($value) || (is_string($value) && trim(str_replace([' ', "\n", "\t", "'", '`', '"', 'null', 'undefined', 'nan'], '', strtolower($value))) === '')) ? null : $value) ?? $fallback;
+        return ((blank(value: $value) || (is_string(value: $value) && mb_trim(string: str_replace(search: [' ', "\n", "\t", "'", '`', '"', 'null', 'undefined', 'NaN'], replace: '', subject: $value), encoding: 'UTF-8') === '')) ? null : $value) ?? $fallback;
     }
 }
 
@@ -351,7 +359,7 @@ if (!function_exists('nullIfBlankInput')) {
     {
         $request ??= request();
 
-        return nullIfBlank(value: $request->input($key), fallback: $fallback);
+        return nullIfBlank(value: $request->input(key: $key), fallback: $fallback);
     }
 }
 
@@ -363,17 +371,21 @@ if (!function_exists('nullIfBlankOrZeroInput')) {
     {
         $request ??= request();
 
-        return nullIfBlankOrZero(value: $request->input($key), fallback: $fallback);
+        return nullIfBlankOrZero(value: $request->input(key: $key), fallback: $fallback);
     }
 }
 
-if (!function_exists('unwrapBackedEnum')) {
+if (!function_exists('unwrapEnum')) {
     /**
-     * Normalize a value to its primitive form by extracting the scalar value from BackedEnum instances
+     * Normalize a value to its primitive form by extracting the backing value from BackedEnum instances and the case name from pure enums
      */
-    function unwrapBackedEnum(int|float|string|null|bool|array|object $value): int|float|string|null|bool|array|object
+    function unwrapEnum(int|float|string|null|bool|array|object $value): int|float|string|null|bool|array|object
     {
-        return ($value instanceof \BackedEnum) ? $value->value : $value;
+        return match (true) {
+            $value instanceof \BackedEnum => $value->value,
+            $value instanceof \UnitEnum   => $value->name,
+            default                       => $value,
+        };
     }
 }
 
@@ -503,7 +515,7 @@ if (!function_exists('setUserTimezone')) {
      */
     function setUserTimezone(string $timezone): void
     {
-        config(['fooino.user_timezone' => $timezone]);
+        Config::set(key: FOOINO_USER_TIMEZONE_KEY, value: $timezone);
     }
 }
 
@@ -513,7 +525,7 @@ if (!function_exists('getUserTimezone')) {
      */
     function getUserTimezone(): string
     {
-        return (config(key: 'fooino.user_timezone', default: 'UTC')) ?: 'UTC';
+        return Config::get(key: FOOINO_USER_TIMEZONE_KEY) ?: FOOINO_DEFAULT_TIMEZONE;
     }
 }
 
@@ -523,17 +535,17 @@ if (!function_exists('setDefaultLocale')) {
      */
     function setDefaultLocale(string $locale): void
     {
-        config(['app.locale' => $locale]);
+        Config::set(key: 'app.locale', value: $locale);
     }
 }
 
 if (!function_exists('getDefaultLocale')) {
     /**
-     * Resolve the current application locale, falling back to Persian when unset
+     * Resolve the current application locale, falling back to English when unset
      */
     function getDefaultLocale(): string
     {
-        return (config(key: 'app.locale', default: 'fa')) ?: 'fa';
+        return Config::get(key: 'app.locale') ?: FOOINO_DEFAULT_LOCALE;
     }
 }
 
@@ -562,7 +574,7 @@ if (!function_exists('currentDate')) {
      */
     function currentDate(): string
     {
-        return date(STANDARD_DATE_FORMAT);
+        return date(format: STANDARD_DATE_FORMAT);
     }
 }
 
@@ -572,7 +584,7 @@ if (!function_exists('currentDateTime')) {
      */
     function currentDateTime(): string
     {
-        return date(STANDARD_DATE_TIME_FORMAT);
+        return date(format: STANDARD_DATE_TIME_FORMAT);
     }
 }
 
@@ -582,7 +594,7 @@ if (!function_exists('currentDateTs')) {
      */
     function currentDateTs(): int
     {
-        return strtotime(currentDate());
+        return strtotime(datetime: currentDate());
     }
 }
 
@@ -592,7 +604,7 @@ if (!function_exists('currentDateTimeTs')) {
      */
     function currentDateTimeTs(): int
     {
-        return strtotime(currentDateTime());
+        return strtotime(datetime: currentDateTime());
     }
 }
 

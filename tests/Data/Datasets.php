@@ -106,9 +106,9 @@ class Datasets
     {
         $zeros = self::zeros();
 
-        shuffle($zeros);
+        shuffle(array: $zeros);
 
-        return array_map(fn($zero) => [$zero, '0'], array_slice($zeros, 0, $count));
+        return array_map(callback: fn(int|float|string $zero): array => [$zero, '0'], array: array_slice(array: $zeros, offset: 0, length: $count));
     }
 
     public static function nonZero(): array
