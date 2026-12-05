@@ -1,5 +1,7 @@
 <?php
 
+use Fooino\Core\Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,7 +13,7 @@
 |
 */
 
-pest()->extend(Fooino\Core\Tests\TestCase::class);
+pest()->extend(TestCase::class);
 
 /*
 |--------------------------------------------------------------------------

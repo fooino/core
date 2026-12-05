@@ -8,7 +8,7 @@ use stdClass;
 
 describe('Json facade using FooinoJsonHandler', function () {
 
-    test('is method returns false', function () {
+    it('returns false for values that are not valid JSON', function () {
 
         $int = 5;
         $float = 5.5;
@@ -66,7 +66,7 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->and('')->not->toBeJson();
     });
 
-    test('is method returns true', function () {
+    it('returns true for values that are valid JSON', function () {
 
         $int = json_encode(5);
         $float = json_encode(5.5);
@@ -160,7 +160,7 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->and('{}')->toBeJson();
     });
 
-    test('encode method returns json', function () {
+    it('encodes a value to a JSON string', function () {
 
         $int = 5;
         $float = 5.5;
@@ -205,7 +205,7 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->and(jsonEncode($object))->toBeJson();
     });
 
-    test('encode method does not re-encode valid JSON', function () {
+    it('does not re-encode values that are already valid JSON', function () {
 
         $int = json_encode(5);
         $float = json_encode(5.5);
@@ -250,7 +250,27 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->toBe(json_encode($array));
     });
 
-    test('encode value in pretty format for showing purpose', function () {
+    it('returns false when a value cannot be encoded', function () {
+
+        $invalidUtf8 = "\xB1\x31";
+
+        $recursive = [];
+        $recursive['self'] = &$recursive;
+
+        expect(Json::encode(NAN))->toBeFalse();
+        expect(jsonEncode(NAN))->toBeFalse();
+
+        expect(Json::encode(INF))->toBeFalse();
+        expect(jsonEncode(INF))->toBeFalse();
+
+        expect(Json::encode($invalidUtf8))->toBeFalse();
+        expect(jsonEncode($invalidUtf8))->toBeFalse();
+
+        expect(Json::encode($recursive))->toBeFalse();
+        expect(jsonEncode($recursive))->toBeFalse();
+    });
+
+    it('encodes a value in a human-readable pretty format', function () {
 
         expect(Json::encodePretty(value: ''))
             ->toBe('')
@@ -302,7 +322,7 @@ describe('Json facade using FooinoJsonHandler', function () {
         expect(removeWhitespace(value: jsonEncodePretty(value: ['foobar'])))->toBe('[&quot;foobar&quot;]');
     });
 
-    test('decode method returns well-formatted value', function () {
+    it('decodes a JSON string back to its PHP value', function () {
 
         $int = json_encode(5);
         $float = json_encode(5.5);
@@ -381,7 +401,7 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->and(jsonDecode('{}'))->toEqual(new stdClass);
     });
 
-    test('decode method returns identical value when the value is not json', function () {
+    it('returns the value unchanged when it is not valid JSON', function () {
 
         expect(Json::decode(-5))->toBe(-5);
         expect(Json::decode(5))->toBe(5);
@@ -409,7 +429,7 @@ describe('Json facade using FooinoJsonHandler', function () {
         expect(Json::decode($object)->foo)->toBe('bar');
     });
 
-    test('decode json to array format', function () {
+    it('decodes a JSON string to an array', function () {
 
         $int = json_encode(5);
         $float = json_encode(5.5);
@@ -488,7 +508,7 @@ describe('Json facade using FooinoJsonHandler', function () {
             ->and(jsonDecodeToArray('{}'))->toBe([]);
     });
 
-    test('decode json to array returns identical value in array format when the value is not json', function () {
+    it('wraps a non-JSON value in an array', function () {
 
         expect(Json::decodeToArray(-5))->toBe([-5]);
         expect(Json::decodeToArray(5))->toBe([5]);
@@ -521,7 +541,7 @@ describe('Json facade using FooinoJsonHandler', function () {
         expect(Json::decodeToArray($object)['foo'])->toBe('bar');
     });
 
-    test('json response returns an HTTP response with standard structure', function () {
+    it('builds an HTTP response with the standard JSON structure', function () {
 
         expect(Json::respond())->toBeInstanceOf(JsonResponse::class);
         expect(jsonRespond())->toBeInstanceOf(JsonResponse::class);
@@ -610,7 +630,7 @@ describe('Json facade using FooinoJsonHandler', function () {
         expect($withOptions->getData(true)['data'])->toBe(['foo' => 'bar', 'number' => 123]); // the '123' casted to number
     });
 
-    test('check json response template', function () {
+    it('returns the default JSON response template', function () {
 
         expect(Json::responseTemplate())->toBe([
             'status'     => 200,

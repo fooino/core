@@ -28,6 +28,7 @@
         "morilog/jalali": "^3.5"
     },
     "require-dev": {
+        "fooino/lodestar": "^1.0",
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
@@ -59,11 +60,18 @@
         }
     },
     "scripts": {
+        "ai:sync": "@php vendor/fooino/lodestar/bin/sync.php",
         "pint": "./vendor/bin/pint",
         "pest": "./vendor/bin/pest",
         "pest:fast": "./vendor/bin/pest --parallel --tia",
         "pest:coverage": "./vendor/bin/pest --coverage",
         "pest:coverage:html": "./vendor/bin/pest --coverage-html coverage",
         "pest:coverage:type": "./vendor/bin/pest --type-coverage"
-    }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/fooino/lodestar"
+        }
+    ]
 }

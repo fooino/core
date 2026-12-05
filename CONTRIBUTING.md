@@ -13,7 +13,7 @@ Thanks for contributing! Here's how to get started.
 - Write a failing test first (TDD)
 - Implement the minimum code to make it pass
 - Run `./vendor/bin/pest` to verify all tests pass
-- Check coverage: `./vendor/bin/pest --coverage` (target: >90%)
+- Check coverage: `./vendor/bin/pest --coverage` (target: >=90%)
 
 ## Pull Requests
 
@@ -23,8 +23,9 @@ Thanks for contributing! Here's how to get started.
 
 ## Guidelines
 
+- Code style: before open a PR run the `./vendor/bin/pint`
 - Follow SOLID & KISS — small methods, single responsibility
-- Every method needs a phpDoc describing **why** or **what**, not how
+- Every method needs a phpDoc describing **why** or **what**, not **how**
 - Explicit type declarations on all parameters and return types
 - Always use named arguments when calling methods
 - Use the existing error code ranges for new exceptions

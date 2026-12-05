@@ -98,7 +98,7 @@ class UnauthorizedFormRequest extends FormRequest
 
 describe('Helpers unit tests', function () {
 
-    test('isZero returns true', function () {
+    it('returns true from isZero for every zero representation', function () {
 
         foreach (
             [
@@ -122,7 +122,7 @@ describe('Helpers unit tests', function () {
         //
     });
 
-    test('isZero returns false', function () {
+    it('returns false from isZero for non-zero values', function () {
 
         foreach (
             [
@@ -153,7 +153,7 @@ describe('Helpers unit tests', function () {
         //
     });
 
-    test('nullIfBlank returns value when it is filled', function () {
+    it('keeps filled values in nullIfBlank', function () {
 
         expect(nullIfBlank(value: 0, fallback: 'fooino'))->toBe(0);
         expect(nullIfBlank(value: 5, fallback: 'fooino'))->toBe(5);
@@ -174,9 +174,14 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlank(value: 'true', fallback: 'fooino'))->toBe('true');
         expect(nullIfBlank(value: 'nill', fallback: 'fooino'))->toBe('nill');
         expect(nullIfBlank(value: 'notnull', fallback: 'fooino'))->toBe('notnull');
+        expect(nullIfBlank(value: 'NULL', fallback: 'fooino'))->toBe('NULL');
+        expect(nullIfBlank(value: 'NULl', fallback: 'fooino'))->toBe('NULl');
+        expect(nullIfBlank(value: 'Nan', fallback: 'fooino'))->toBe('Nan');
+        expect(nullIfBlank(value: 'nan', fallback: 'fooino'))->toBe('nan');
         expect(nullIfBlank(value: ' foobar ', fallback: 'fooino'))->toBe(' foobar ');
+        expect(nullIfBlank(value: "\u{00A0}foobar\u{3000}", fallback: 'fooino'))->toBe("\u{00A0}foobar\u{3000}");
         expect(nullIfBlank(value: ' null"ish ', fallback: 'fooino'))->toBe(' null"ish ');
-        expect(nullIfBlank(value: " ' ` \" \n \t null nan undefined foobar", fallback: 'fooino'))->toBe(" ' ` \" \n \t null nan undefined foobar");
+        expect(nullIfBlank(value: " ' ` \" \n \t null NaN undefined foobar", fallback: 'fooino'))->toBe(" ' ` \" \n \t null NaN undefined foobar");
 
         expect(nullIfBlank(value: [0], fallback: 'fooino'))->toBe([0]);
         expect(nullIfBlank(value: [null], fallback: 'fooino'))->toBe([null]);
@@ -205,27 +210,28 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlank(value: new stdClass, fallback: 'fooino'))->toBeInstanceOf(stdClass::class);
     });
 
-    test('nullIfBlank returns null when the value is blank', function () {
+    it('returns null from nullIfBlank when the value is blank', function () {
 
         expect(nullIfBlank(value: null))->toBeNull();
 
         expect(nullIfBlank(value: 'null'))->toBeNull();
-        expect(nullIfBlank(value: 'NULL'))->toBeNull();
-        expect(nullIfBlank(value: 'NULl'))->toBeNull();
         expect(nullIfBlank(value: ' NaN'))->toBeNull();
         expect(nullIfBlank(value: 'undefined '))->toBeNull();
-        expect(nullIfBlank(value: '" \'null ` nan undefined'))->toBeNull();
+        expect(nullIfBlank(value: '" \'null ` NaN undefined'))->toBeNull();
         expect(nullIfBlank(value: 'null', fallback: 'fooino'))->toEqual('fooino');
 
-        expect(nullIfBlank(value: 'nan'))->toBeNull();
         expect(nullIfBlank(value: 'undefined'))->toBeNull();
         expect(nullIfBlank(value: 'nullnull'))->toBeNull();
-        expect(nullIfBlank(value: 'nanundefined'))->toBeNull();
+        expect(nullIfBlank(value: 'NaNundefined'))->toBeNull();
         expect(nullIfBlank(value: "nu\tll"))->toBeNull();
         expect(nullIfBlank(value: "nu\nll"))->toBeNull();
 
         expect(nullIfBlank(value: ''))->toBeNull();
         expect(nullIfBlank(value: '      '))->toBeNull();
+        expect(nullIfBlank(value: "\u{00A0}"))->toBeNull();
+        expect(nullIfBlank(value: "\u{3000}"))->toBeNull();
+        expect(nullIfBlank(value: "\u{2028}"))->toBeNull();
+        expect(nullIfBlank(value: "\f"))->toBeNull();
         expect(nullIfBlank(value: '  "" '))->toBeNull();
         expect(nullIfBlank(value: '  " '))->toBeNull();
         expect(nullIfBlank(value: "  ' "))->toBeNull();
@@ -233,7 +239,7 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlank(value: "  '' "))->toBeNull();
         expect(nullIfBlank(value: "  ' \" ' "))->toBeNull();
         expect(nullIfBlank(value: "  ' \" ' ", fallback: 'fooino'))->toEqual('fooino');
-        expect(nullIfBlank(value: " ' ` \" \n \t null nan undefined "))->toBeNull();
+        expect(nullIfBlank(value: " ' ` \" \n \t null NaN undefined "))->toBeNull();
 
         expect(nullIfBlank(value: []))->toBeNull();
         expect(nullIfBlank(value: [], fallback: 'fooino'))->toEqual('fooino');
@@ -250,7 +256,7 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlank(value: $object))->toBeNull();
     });
 
-    test('nullIfBlankOrZero returns value when it is filled and not zero', function () {
+    it('keeps filled non-zero values in nullIfBlankOrZero', function () {
 
         expect(nullIfBlankOrZero(value: 5, fallback: 'fooino'))->toBe(5);
         expect(nullIfBlankOrZero(value: 0.0000001, fallback: 'fooino'))->toBe(0.0000001);
@@ -262,6 +268,7 @@ describe('Helpers unit tests', function () {
 
         expect(nullIfBlankOrZero(value: '0.25', fallback: 'fooino'))->toBe('0.25');
         expect(nullIfBlankOrZero(value: 'false', fallback: 'fooino'))->toBe('false');
+        expect(nullIfBlankOrZero(value: 'Undefined', fallback: 'fooino'))->toBe('Undefined');
         expect(nullIfBlankOrZero(value: ' foobar ', fallback: 'fooino'))->toBe(' foobar ');
 
         expect(nullIfBlankOrZero(value: [null], fallback: 'fooino'))->toBe([null]);
@@ -283,7 +290,7 @@ describe('Helpers unit tests', function () {
         expect((string) nullIfBlankOrZero(value: $object, fallback: 'fooino'))->toEqual('foobar');
     });
 
-    test('nullIfBlankOrZero returns null when the value is blank or zero', function () {
+    it('returns null from nullIfBlankOrZero when the value is blank or zero', function () {
 
         expect(nullIfBlankOrZero(value: 0))->toBeNull();
         expect(nullIfBlankOrZero(value: -0))->toBeNull();
@@ -305,7 +312,7 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlankOrZero(value: null))->toBeNull();
         expect(nullIfBlankOrZero(value: 'null'))->toBeNull();
         expect(nullIfBlankOrZero(value: 'NaN'))->toBeNull();
-        expect(nullIfBlankOrZero(value: 'Undefined'))->toBeNull();
+        expect(nullIfBlankOrZero(value: 'undefined'))->toBeNull();
 
         expect(nullIfBlankOrZero(value: ''))->toBeNull();
         expect(nullIfBlankOrZero(value: '      '))->toBeNull();
@@ -337,85 +344,86 @@ describe('Helpers unit tests', function () {
         expect(nullIfBlankOrZero(value: $object))->toBeNull();
     });
 
-    test('nullIfBlankInput helper', function () {
+    it('reads request input through nullIfBlankInput', function () {
 
         expect(nullIfBlankInput(key: 'missing_key'))->toBeNull();
 
-        request()->merge(['title' => '']);
+        request()->merge(input: ['title' => '']);
         expect(nullIfBlankInput(key: 'title'))->toBeNull();
 
-        request()->merge(['title' => 'foobar']);
+        request()->merge(input: ['title' => 'foobar']);
         expect(nullIfBlankInput(key: 'title'))->toBe('foobar');
 
-        request()->merge(['title' => '']);
+        request()->merge(input: ['title' => '']);
         expect(nullIfBlankInput(key: 'title', fallback: 'fallback'))->toBe('fallback');
 
-        request()->merge(['title' => 'null']);
+        request()->merge(input: ['title' => 'null']);
         expect(nullIfBlankInput(key: 'title'))->toBeNull();
 
         $customRequest = new Request();
-        $customRequest->merge(['custom' => 'value']);
+        $customRequest->merge(input: ['custom' => 'value']);
         expect(nullIfBlankInput(key: 'custom', request: $customRequest))->toBe('value');
     });
 
-    test('nullIfBlankOrZeroInput helper', function () {
+    it('reads request input through nullIfBlankOrZeroInput', function () {
 
         expect(nullIfBlankOrZeroInput(key: 'missing_key'))->toBeNull();
 
-        request()->merge(['title' => '']);
+        request()->merge(input: ['title' => '']);
         expect(nullIfBlankOrZeroInput(key: 'title'))->toBeNull();
 
-        request()->merge(['title' => '0.0E-10']);
+        request()->merge(input: ['title' => '0.0E-10']);
         expect(nullIfBlankOrZeroInput(key: 'title'))->toBeNull();
 
-        request()->merge(['title' => 'foobar']);
+        request()->merge(input: ['title' => 'foobar']);
         expect(nullIfBlankOrZeroInput(key: 'title'))->toBe('foobar');
 
-        request()->merge(['title' => '']);
+        request()->merge(input: ['title' => '']);
         expect(nullIfBlankOrZeroInput(key: 'title', fallback: 'fallback'))->toBe('fallback');
 
-        request()->merge(['title' => '-.0']);
+        request()->merge(input: ['title' => '-.0']);
         expect(nullIfBlankOrZeroInput(key: 'title', fallback: 'fallback'))->toBe('fallback');
 
-        request()->merge(['title' => 'null']);
+        request()->merge(input: ['title' => 'null']);
         expect(nullIfBlankOrZeroInput(key: 'title'))->toBeNull();
 
         $customRequest = new Request();
-        $customRequest->merge(['custom' => '0']);
+        $customRequest->merge(input: ['custom' => '0']);
         expect(nullIfBlankOrZeroInput(key: 'custom', request: $customRequest))->toBeNull();
     });
 
-    test('unwrapBackedEnum helper', function () {
+    it('unwraps backed and pure enums in unwrapEnum', function () {
 
-        expect(unwrapBackedEnum(value: 0))->toBe(0);
-        expect(unwrapBackedEnum(value: 123))->toBe(123);
-        expect(unwrapBackedEnum(value: 123.123))->toBe(123.123);
+        expect(unwrapEnum(value: 0))->toBe(0);
+        expect(unwrapEnum(value: 123))->toBe(123);
+        expect(unwrapEnum(value: 123.123))->toBe(123.123);
 
-        expect(unwrapBackedEnum(value: ''))->toBe('');
-        expect(unwrapBackedEnum(value: ' '))->toBe(' ');
-        expect(unwrapBackedEnum(value: 'foobar'))->toBe('foobar');
+        expect(unwrapEnum(value: ''))->toBe('');
+        expect(unwrapEnum(value: ' '))->toBe(' ');
+        expect(unwrapEnum(value: 'foobar'))->toBe('foobar');
 
-        expect(unwrapBackedEnum(value: false))->toBeFalse();
-        expect(unwrapBackedEnum(value: true))->toBeTrue();
-        expect(unwrapBackedEnum(value: null))->toBeNull();
+        expect(unwrapEnum(value: false))->toBeFalse();
+        expect(unwrapEnum(value: true))->toBeTrue();
+        expect(unwrapEnum(value: null))->toBeNull();
 
-        expect(unwrapBackedEnum(value: []))->toBe([]);
-        expect(unwrapBackedEnum(value: [123]))->toBe([123]);
-        expect(unwrapBackedEnum(value: collect(['123'])))->toEqual(collect(['123']));
+        expect(unwrapEnum(value: []))->toBe([]);
+        expect(unwrapEnum(value: [123]))->toBe([123]);
+        expect(unwrapEnum(value: collect(['123'])))->toEqual(collect(['123']));
 
         $object = new stdClass;
-        expect(unwrapBackedEnum(value: $object))->toBe($object);
+        expect(unwrapEnum(value: $object))->toBe($object);
 
-        expect(unwrapBackedEnum(value: WrappedBackedEnum::ACTIVE))->toBe('ACTIVE');
-        expect(unwrapBackedEnum(value: WrappedBackedEnum::INACTIVE))->toBe('INACTIVE');
+        expect(unwrapEnum(value: WrappedBackedEnum::ACTIVE))->toBe('ACTIVE');
+        expect(unwrapEnum(value: WrappedBackedEnum::INACTIVE))->toBe('INACTIVE');
 
-        expect(unwrapBackedEnum(value: WrappedNumberBackedEnum::ONE))->toBe(1);
-        expect(unwrapBackedEnum(value: WrappedNumberBackedEnum::TWO))->toBe(2);
+        expect(unwrapEnum(value: WrappedNumberBackedEnum::ONE))->toBe(1);
+        expect(unwrapEnum(value: WrappedNumberBackedEnum::TWO))->toBe(2);
 
-        expect(unwrapBackedEnum(value: WrappedPureEnum::ACTIVE))->toBe(WrappedPureEnum::ACTIVE);
+        expect(unwrapEnum(value: WrappedPureEnum::ACTIVE))->toBe('ACTIVE');
+        expect(unwrapEnum(value: WrappedPureEnum::INACTIVE))->toBe('INACTIVE');
     });
 
-    test('mergeArraysByKey helper', function () {
+    it('groups values by key in mergeArraysByKey', function () {
 
         expect(mergeArraysByKey())->toBe([]);
 
@@ -440,7 +448,7 @@ describe('Helpers unit tests', function () {
         ]);
     });
 
-    test('removeComma helper', function () {
+    it('removes commas recursively in removeComma', function () {
 
         expect(removeComma(value: 123))->toBe(123);
         expect(removeComma(value: 123.11))->toBe(123.11);
@@ -466,7 +474,7 @@ describe('Helpers unit tests', function () {
         expect(removeComma(value: ['123', '11,22', '2' => ["33,44\t", 1 => ["44,55\n66", 123, true, false, null]]]))->toBe(['123', '1122', '2' => ["3344\t", 1 => ["4455\n66", 123, true, false, null]]]);
     });
 
-    test('removeWhitespace helper', function () {
+    it('removes whitespace recursively in removeWhitespace', function () {
 
         expect(removeWhitespace(value: 12))->toBe(12);
         expect(removeWhitespace(value: 12.12))->toBe(12.12);
@@ -496,27 +504,27 @@ describe('Helpers unit tests', function () {
         expect(removeWhitespace(value: ['123', '11 22', '2' => ["33 44\t", 1 => ["44 55\n66", 123, true, false, null]]]))->toBe(['123', '1122', '2' => ['3344', 1 => ['445566', 123, true, false, null]]]);
     });
 
-    test('sanitizeNumber helper', function () {
+    it('strips commas and whitespace in sanitizeNumber', function () {
 
-        expect(sanitizeNumber(123))->toBe(123);
-        expect(sanitizeNumber(123.123))->toBe(123.123);
+        expect(sanitizeNumber(value: 123))->toBe(123);
+        expect(sanitizeNumber(value: 123.123))->toBe(123.123);
 
-        expect(sanitizeNumber('+98 912 111 2222 '))->toBe('+989121112222');
-        expect(sanitizeNumber(' 1,222 333,444'))->toBe('1222333444');
-        expect(sanitizeNumber(' '))->toBe('');
+        expect(sanitizeNumber(value: '+98 912 111 2222 '))->toBe('+989121112222');
+        expect(sanitizeNumber(value: ' 1,222 333,444'))->toBe('1222333444');
+        expect(sanitizeNumber(value: ' '))->toBe('');
 
-        expect(sanitizeNumber(null))->toBe(null);
-        expect(sanitizeNumber(true))->toBe(true);
-        expect(sanitizeNumber(false))->toBe(false);
+        expect(sanitizeNumber(value: null))->toBe(null);
+        expect(sanitizeNumber(value: true))->toBe(true);
+        expect(sanitizeNumber(value: false))->toBe(false);
 
-        expect(sanitizeNumber([1, '123,123 ', ' 0912 123 1234 ']))->toBe([1, '123123', '09121231234']);
+        expect(sanitizeNumber(value: [1, '123,123 ', ' 0912 123 1234 ']))->toBe([1, '123123', '09121231234']);
 
-        expect(sanitizeNumber([0, 1, 11.11, null, true, false, ' 1,234 ']))->toBe([0, 1, 11.11, null, true, false, '1234']);
+        expect(sanitizeNumber(value: [0, 1, 11.11, null, true, false, ' 1,234 ']))->toBe([0, 1, 11.11, null, true, false, '1234']);
 
         expect(sanitizeNumber(value: ['123', '11,22', '2' => ["33, 44\t", 1 => ["44,55\n66 ", 123, true, false, null]]]))->toBe(['123', '1122', '2' => ['3344', 1 => ['445566', 123, true, false, null]]]);
     });
 
-    test('replaceSlashWithDash helper', function () {
+    it('replaces slashes with dashes in replaceSlashWithDash', function () {
 
         expect(replaceSlashWithDash(value: 123))->toBe(123);
         expect(replaceSlashWithDash(value: 123.123))->toBe(123.123);
@@ -540,40 +548,40 @@ describe('Helpers unit tests', function () {
         expect(replaceSlashWithDash(value: ['123', '11/22', '2' => ["33/44\t", 1 => ["44/55\n66", 123, true, false, null]]]))->toBe(['123', '11-22', '2' => ["33-44\t", 1 => ["44-55\n66", 123, true, false, null]]]);
     });
 
-    test('setUserTimezone and getUserTimezone helper', function () {
+    it('stores and reads the user timezone', function () {
 
-        expect(config('fooino.user_timezone'))->toBeNull();
+        expect(config(key: FOOINO_USER_TIMEZONE_KEY))->toBeNull();
 
         setUserTimezone(timezone: 'Asia/Tehran');
-        expect(config('fooino.user_timezone'))->toBe('Asia/Tehran');
+        expect(config(key: FOOINO_USER_TIMEZONE_KEY))->toBe('Asia/Tehran');
         expect(getUserTimezone())->toBe('Asia/Tehran');
 
-        config(['fooino.user_timezone' => null]);
-        expect(getUserTimezone())->toBe('UTC');
+        config([FOOINO_USER_TIMEZONE_KEY => null]);
+        expect(getUserTimezone())->toBe(FOOINO_DEFAULT_TIMEZONE);
 
         setUserTimezone(timezone: '');
-        expect(config('fooino.user_timezone'))->toBe('');
-        expect(getUserTimezone())->toBe('UTC');
+        expect(config(key: FOOINO_USER_TIMEZONE_KEY))->toBe('');
+        expect(getUserTimezone())->toBe(FOOINO_DEFAULT_TIMEZONE);
     });
 
-    test('setDefaultLocale and getDefaultLocale helper', function () {
+    it('stores and reads the default locale', function () {
 
-        expect(config('app.locale'))->toBe('en');
-        expect(getDefaultLocale())->toBe('en');
+        expect(config(key: 'app.locale'))->toBe(FOOINO_DEFAULT_LOCALE);
+        expect(getDefaultLocale())->toBe(FOOINO_DEFAULT_LOCALE);
 
         setDefaultLocale(locale: 'fa');
-        expect(config('app.locale'))->toBe('fa');
+        expect(config(key: 'app.locale'))->toBe('fa');
         expect(getDefaultLocale())->toBe('fa');
 
         config(['app.locale' => null]);
-        expect(getDefaultLocale())->toBe('fa');
+        expect(getDefaultLocale())->toBe(FOOINO_DEFAULT_LOCALE);
 
         setDefaultLocale(locale: '');
-        expect(config('app.locale'))->toBe('');
-        expect(getDefaultLocale())->toBe('fa');
+        expect(config(key: 'app.locale'))->toBe('');
+        expect(getDefaultLocale())->toBe(FOOINO_DEFAULT_LOCALE);
     });
 
-    test('perPage helper', function () {
+    it('resolves the per-page value with limits in perPage', function () {
 
         expect(perPage())->toBe(FOOINO_PER_PAGE);
 
@@ -617,13 +625,13 @@ describe('Helpers unit tests', function () {
         expect(perPage(request: $customRequest))->toBe(25);
     });
 
-    test('currentDate and currentDateTime helper', function () {
+    it('returns the current date and datetime', function () {
 
         expect(currentDate())->toBe(date('Y-m-d'));
         expect(currentDateTime())->toBe(date('Y-m-d H:i:s'));
     });
 
-    test('currentDateTs and currentDateTimeTs helper', function () {
+    it('returns the current date and datetime timestamps', function () {
 
         expect(currentDateTs())->toBe(strtotime(date('Y-m-d')));
         expect(currentDateTimeTs())->toBe(strtotime(date('Y-m-d H:i:s')));
@@ -632,7 +640,7 @@ describe('Helpers unit tests', function () {
         expect(currentDateTimeTs())->toBeInt();
     });
 
-    test('strToDate helper', function () {
+    it('parses a date string into the standard date', function () {
 
         expect(strToDate(str: '2026-06-27'))->toBe('2026-06-27');
 
@@ -661,7 +669,7 @@ describe('Helpers unit tests', function () {
         }
     });
 
-    test('strToDateTime helper', function () {
+    it('parses a date string into the standard datetime', function () {
 
         expect(strToDateTime(str: '2026-06-27'))->toBe('2026-06-27 00:00:00');
 
@@ -690,7 +698,7 @@ describe('Helpers unit tests', function () {
         }
     });
 
-    test('callMethodIfExists helper', function () {
+    it('calls a method when it exists in callMethodIfExists', function () {
 
         expect(callMethodIfExists(object: new CustomClass, method: 'pi', fallback: 'fooino'))->toBe(3.14);
 
@@ -709,7 +717,7 @@ describe('Helpers unit tests', function () {
         expect(callMethodIfExists(object: new CustomClass, method: 'nonexistent', fallback: 'default'))->toBe('default');
     });
 
-    test('percentageChange helper', function () {
+    it('calculates the percentage change between two numbers', function () {
 
         expect(percentageChange(from: 200, to: 50))->toBe('-75');
         expect(percentageChange(from: 50, to: 200))->toBe('300');
@@ -754,7 +762,7 @@ describe('Helpers unit tests', function () {
         expect(percentageChange(from: 0.0001, to: 0.0002))->toBe('100');
     });
 
-    test('unitNumberFormat helper', function () {
+    it('formats numbers with abbreviated units in unitNumberFormat', function () {
 
         $trillion = __('msg.trillion');
         $billion = __('msg.billion');
@@ -789,7 +797,7 @@ describe('Helpers unit tests', function () {
         expect(unitNumberFormat(number: 0, unit: 'seconds'))->toBe('0 seconds');
     });
 
-    test('unitSizeFormat helper', function () {
+    it('formats bytes into a human-readable size in unitSizeFormat', function () {
 
         expect(unitSizeFormat(bytes: 1099511627776))->toBe('1 TB');
         expect(unitSizeFormat(bytes: 2199023255552))->toBe('2 TB');
@@ -830,7 +838,7 @@ describe('Helpers unit tests', function () {
         expect(unitSizeFormat(bytes: 2199023255552, precision: 0))->toBe('2 TB');
     });
 
-    test('sanitizeUrl helper', function () {
+    it('sanitizes a value for use in URLs in sanitizeUrl', function () {
 
         expect(sanitizeUrl(value: 1))->toBe(1);
         expect(sanitizeUrl(value: 1.1))->toBe(1.1);
@@ -873,7 +881,7 @@ describe('Helpers unit tests', function () {
         expect(sanitizeUrl(value: ['https://example.com/a b', 'https://example.com/c d']))->toBe(['https://example.com/a b', 'https://example.com/c d']);
     });
 
-    test('sanitizeSlug helper', function () {
+    it('generates URL-friendly slugs in sanitizeSlug', function () {
 
         expect(sanitizeSlug(value: 1))->toBe(1);
         expect(sanitizeSlug(value: 1.1))->toBe(1.1);
@@ -903,7 +911,7 @@ describe('Helpers unit tests', function () {
         expect(sanitizeSlug(value: 'test123'))->toBe('test123');
     });
 
-    test('jsonAttribute helper', function () {
+    it('casts an Eloquent attribute to and from JSON in jsonAttribute', function () {
 
         Schema::create('testing_json_table', function (Blueprint $table) {
 
@@ -993,7 +1001,7 @@ describe('Helpers unit tests', function () {
         $this->assertDatabaseHas('testing_json_table', ['id' => 15, 'info' => '{"a":1,"b":2}']);
     });
 
-    test('resolveRequest helper', function () {
+    it('resolves and validates a form request in resolveRequest', function () {
 
         expect(fn() => resolveRequest(request: TestFormRequest::class))->toThrow(ValidationException::class, 'The name field is required');
 

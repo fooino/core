@@ -8,15 +8,15 @@ use Illuminate\Http\JsonResponse;
 class FooinoJsonHandler implements Jsonable
 {
     /**
-     * Check whether the input is a valid JSON string, preserving non-string values as-is
+     * Determine whether a string is valid JSON
      */
     public function is(int|float|string|null|bool|array|object $value): bool
     {
-        return is_string($value) && json_validate(json: $value);
+        return is_string(value: $value) && json_validate(json: $value);
     }
 
     /**
-     * Serialize any value to JSON, passing through strings that are already valid JSON to avoid double-encoding
+     * Serialize a value to a JSON string, passing through values that are already valid JSON
      */
     public function encode(int|float|string|null|bool|array|object $value, int $flags = 0, int $depth = 512): string|false
     {
@@ -24,11 +24,12 @@ class FooinoJsonHandler implements Jsonable
     }
 
     /**
-     * Format a value as human-readable JSON with HTML-safe escaping, suitable for display or debugging
+     * Serialize a value to a human-readable JSON string with HTML-safe escaping for display
      */
     public function encodePretty(int|float|string|null|bool|array $value): string
     {
-        if (is_null(nullIfBlank(value: $value))) {
+        if (nullIfBlank(value: $value) === null) {
+
             return '';
         }
 
@@ -40,7 +41,7 @@ class FooinoJsonHandler implements Jsonable
     }
 
     /**
-     * Parse JSON back to its original PHP type, passing through non-JSON values unchanged
+     * Convert a JSON string back to its original PHP value
      */
     public function decode(int|float|string|null|bool|array|object $json, bool|null $associative = null, int $depth = 512, int $flags = 0): int|float|string|null|bool|array|object
     {
@@ -48,7 +49,7 @@ class FooinoJsonHandler implements Jsonable
     }
 
     /**
-     * Decode JSON to an associative array, with a typed return for array operations
+     * Convert a JSON string to an associative array
      */
     public function decodeToArray(int|float|string|null|bool|array|object $json): array
     {
@@ -56,7 +57,7 @@ class FooinoJsonHandler implements Jsonable
     }
 
     /**
-     * Build a JSON HTTP response with a consistent status, success, message, errors, and data structure
+     * Build a JSON HTTP response with a standardized structure for API responses
      */
     public function respond(
         int $status = 200,
@@ -89,7 +90,7 @@ class FooinoJsonHandler implements Jsonable
     }
 
     /**
-     * Define the default shape of a JSON API response so every response starts from a consistent structure
+     * Get the default structure used for JSON API responses
      */
     public function responseTemplate(): array
     {
